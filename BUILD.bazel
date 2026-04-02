@@ -1,30 +1,35 @@
-"""SONiC WPA supplicant — BUILD.bazel added on claude branch.
+"""wpasupplicant Debian packages — migrated from rules/wpasupplicant.mk.
 
-Migration status: Phase 1 Bazel migration.
-Build type: Make (Android.mk + debian packaging)
+Built from the sonic-wpa-supplicant/ subdirectory using dpkg-buildpackage.
+Version: 2.10-sonic-0
 
-SONiC fork of wpa_supplicant with patches for MACSEC support on
-SONiC switches. Built via Make + dpkg-buildpackage.
+Migration status: Phase 1.
 """
 
 load("//rules/bazel/deb:deb.bzl", "deb_package_set")
 
 package(default_visibility = ["//visibility:public"])
 
-filegroup(
-    name = "all_srcs",
-    srcs = glob(
-        ["**/*"],
-        exclude = [".git/**", "build/**", "*.o"],
-    ),
-)
+WPASUPPLICANT_VERSION = "2.10-sonic-0"
 
 deb_package_set(
-    name = "sonic_wpa_supplicant_debs",
-    srcs = [":all_srcs"],
-    debian_dir = "debian",
-    version = "$(PKG_VERSION)",
-    declared_outputs = ["sonic-wpa-supplicant.deb"],
+    name = "wpasupplicant_debs",
+    srcs = glob(
+        ["sonic-wpa-supplicant/**/*"],
+        exclude = [
+            "sonic-wpa-supplicant/.git/**",
+        ],
+    ),
+    debian_dir = "sonic-wpa-supplicant/debian",
+    version = WPASUPPLICANT_VERSION,
+    declared_outputs = [
+        "wpasupplicant_" + WPASUPPLICANT_VERSION + "_$(ARCH).deb",
+    ],
     visibility = ["//visibility:public"],
 )
 
+alias(
+    name = "wpasupplicant",
+    actual = ":wpasupplicant_debs",
+    visibility = ["//visibility:public"],
+)
